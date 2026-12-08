@@ -60,7 +60,9 @@ async function peticionConToken(ruta, opciones = {}) {
   // Token inválido o expirado
   if (respuesta.status === 401) {
     localStorage.removeItem('token')
-    throw new Error('Tu token no es válido o ya expiró. Vuelve a iniciar sesión.')
+    const error = new Error('Tu token no es válido o ya expiró. Vuelve a iniciar sesión.')
+    error.status = 401
+    throw error
   }
 
   // 204 = respuesta sin contenido (la veremos al eliminar en el Entregable 5)
@@ -74,6 +76,7 @@ async function peticionConToken(ruta, opciones = {}) {
     const error = new Error(datos.error || `Error ${respuesta.status}`)
     // En los errores 422 la API envía los mensajes de cada campo en "details"
     error.detalles = datos.details || {}
+    error.status = respuesta.status
     throw error
   }
 
